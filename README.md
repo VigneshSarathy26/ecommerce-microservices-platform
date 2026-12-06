@@ -271,6 +271,8 @@ ecommerce-microservices-platform/
 │
 ├── docs/
 │   ├── architecture.md
+│   ├── azure-architecture.md
+│   ├── azure-secure-architecture.svg
 │   ├── api-reference.md
 │   └── runbook.md
 │

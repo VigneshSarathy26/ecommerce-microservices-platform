@@ -61,3 +61,7 @@ sequenceDiagram
 - **Metrics**: Every service exposes `GET /metrics` in Prometheus text exposition format scraped by Prometheus (`9090`) and visualized in Grafana (`3000`).
 - **Tracing**: Distributed traces flow via OpenTelemetry to Jaeger (`16686`).
 - **Container Hardening**: Dockerfiles use multi-stage builds where applicable and execute under non-root users.
+
+## Cloud Deployment Architecture
+
+- **Azure Secure Infrastructure:** See [azure-architecture.md](./azure-architecture.md) for the VNet-isolated AKS, Private Endpoint (Blob Storage, Key Vault, ACR, Databases), public WAF ingress, and Azure Monitor architecture.

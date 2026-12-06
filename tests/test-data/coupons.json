@@ -1,0 +1,23 @@
+[
+  {
+    "code": "SAVE10",
+    "discount_type": "PERCENTAGE",
+    "discount_value": 10,
+    "min_order_amount": 50.0,
+    "active": true
+  },
+  {
+    "code": "FLAT25",
+    "discount_type": "FIXED",
+    "discount_value": 25.0,
+    "min_order_amount": 150.0,
+    "active": true
+  },
+  {
+    "code": "EXPIRED50",
+    "discount_type": "PERCENTAGE",
+    "discount_value": 50,
+    "min_order_amount": 100.0,
+    "active": false
+  }
+]

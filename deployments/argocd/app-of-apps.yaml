@@ -1,0 +1,58 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: ecommerce-microservices
+  namespace: argocd
+spec:
+  generators:
+    - matrix:
+        generators:
+          - list:
+              elements:
+                - env: dev
+                  namespace: ecommerce-dev
+                - env: staging
+                  namespace: ecommerce-staging
+                - env: production
+                  namespace: ecommerce-production
+          - list:
+              elements:
+                - service: api-gateway
+                - service: authentication-service
+                - service: user-service
+                - service: product-service
+                - service: catalog-service
+                - service: inventory-service
+                - service: cart-service
+                - service: order-service
+                - service: payment-service
+                - service: shipping-service
+                - service: notification-service
+                - service: review-service
+                - service: wishlist-service
+                - service: search-service
+                - service: coupon-service
+                - service: pricing-service
+                - service: return-refund-service
+                - service: analytics-service
+  template:
+    metadata:
+      name: "{{env}}-{{service}}"
+    spec:
+      project: ecommerce-platform
+      source:
+        repoURL: https://github.com/ecommerce-platform/ecommerce-microservices-platform.git
+        targetRevision: main
+        path: "deployments/helm/{{service}}"
+        helm:
+          valueFiles:
+            - "../../environments/{{env}}/values.yaml"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{namespace}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

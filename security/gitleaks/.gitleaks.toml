@@ -1,0 +1,17 @@
+title = "E-Commerce Platform Gitleaks Config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore example env files, test fixtures, and documentation placeholders"
+paths = [
+  '''^\.env\.example$''',
+  '''^docs/''',
+  '''^tests/''',
+  '''^README\.md$'''
+]
+regexes = [
+  '''change-me-in-production-use-vault''',
+  '''ecommerce_dev_password'''
+]

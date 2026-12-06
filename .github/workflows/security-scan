@@ -1,0 +1,73 @@
+name: Security Scans
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * 1"
+
+jobs:
+  gitleaks:
+    name: Secret Detection (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: security/gitleaks/.gitleaks.toml
+
+  checkov:
+    name: IaC Security Scan (Checkov)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Checkov on Terraform & Kubernetes
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: infrastructure
+          framework: terraform,kubernetes
+          soft_fail: true
+
+  trivy-fs:
+    name: Filesystem Vulnerability & Misconfig Scan (Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Trivy filesystem scan
+        uses: aquasecurity/trivy-action@0.24.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          trivy-config: security/trivy/trivy.yaml
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+
+  opa-conftest:
+    name: OPA Policy Check (Conftest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Render Helm manifests and verify OPA policies
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.15.2
+
+      - name: Install Conftest
+        run: |
+          curl -sL https://github.com/open-policy-agent/conftest/releases/download/v0.53.0/conftest_0.53.0_Linux_x86_64.tar.gz | tar xz -C /usr/local/bin conftest
+
+      - name: Test Kubernetes manifests against OPA non-root policy
+        run: |
+          for chart in deployments/helm/*; do
+            helm template "$chart" | conftest test -p security/policies/opa-non-root.rego -
+          done

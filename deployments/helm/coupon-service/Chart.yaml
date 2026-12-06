@@ -1,0 +1,6 @@
+apiVersion: v2
+name: coupon-service
+description: Helm chart for coupon-service in the E-Commerce Microservices Platform
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

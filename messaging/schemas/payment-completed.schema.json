@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ecommerce.example.com/schemas/payment-completed.schema.json",
+  "title": "PaymentCompletedEvent",
+  "type": "object",
+  "required": ["eventId", "eventType", "occurredAt", "version", "data"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "eventType": { "type": "string", "const": "payment.completed" },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "version": { "type": "string", "const": "1.0" },
+    "correlationId": { "type": "string" },
+    "data": {
+      "type": "object",
+      "required": ["paymentId", "orderId", "userId", "amount", "currency", "provider", "transactionReference"],
+      "properties": {
+        "paymentId": { "type": "string", "format": "uuid" },
+        "orderId": { "type": "string", "format": "uuid" },
+        "userId": { "type": "string", "format": "uuid" },
+        "amount": { "type": "number", "minimum": 0 },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 3 },
+        "provider": { "type": "string" },
+        "transactionReference": { "type": "string" }
+      }
+    }
+  }
+}

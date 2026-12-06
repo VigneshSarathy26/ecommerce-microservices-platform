@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ecommerce.example.com/schemas/shipment-created.schema.json",
+  "title": "ShipmentCreatedEvent",
+  "type": "object",
+  "required": ["eventId", "eventType", "occurredAt", "version", "data"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "eventType": { "type": "string", "const": "shipment.created" },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "version": { "type": "string", "const": "1.0" },
+    "correlationId": { "type": "string" },
+    "data": {
+      "type": "object",
+      "required": ["shipmentId", "orderId", "carrier", "trackingNumber"],
+      "properties": {
+        "shipmentId": { "type": "string", "format": "uuid" },
+        "orderId": { "type": "string", "format": "uuid" },
+        "carrier": { "type": "string" },
+        "trackingNumber": { "type": "string" },
+        "estimatedDelivery": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

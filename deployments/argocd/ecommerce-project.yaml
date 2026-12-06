@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: ecommerce-platform
+  namespace: argocd
+spec:
+  description: E-Commerce 18-Microservices Platform Project
+  sourceRepos:
+    - https://github.com/ecommerce-platform/ecommerce-microservices-platform.git
+  destinations:
+    - namespace: ecommerce-dev
+      server: https://kubernetes.default.svc
+    - namespace: ecommerce-staging
+      server: https://kubernetes.default.svc
+    - namespace: ecommerce-production
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+    - group: policy
+      kind: PodDisruptionBudget
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: ""
+      kind: Service
+    - group: autoscaling
+      kind: HorizontalPodAutoscaler
+    - group: networking.k8s.io
+      kind: Ingress
+    - group: networking.k8s.io
+      kind: NetworkPolicy

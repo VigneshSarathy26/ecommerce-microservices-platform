@@ -1,0 +1,29 @@
+[
+  {
+    "id": "prod-101",
+    "sku": "SKU-LAPTOP-001",
+    "name": "ProBook 15 Laptop",
+    "category": "Electronics",
+    "brand": "TechCorp",
+    "price": 1299.99,
+    "initial_stock": 50
+  },
+  {
+    "id": "prod-102",
+    "sku": "SKU-HEADPHONES-002",
+    "name": "Studio Wireless Headphones",
+    "category": "Audio",
+    "brand": "SoundWave",
+    "price": 249.99,
+    "initial_stock": 120
+  },
+  {
+    "id": "prod-103",
+    "sku": "SKU-KEYBOARD-003",
+    "name": "Mechanical Keyboard RGB",
+    "category": "Accessories",
+    "brand": "KeyCraft",
+    "price": 149.50,
+    "initial_stock": 75
+  }
+]

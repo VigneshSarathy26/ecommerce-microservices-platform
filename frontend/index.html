@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopZone.com — Spend less. Smile more.</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Top Amazon-style Header -->
+  <header class="amz-header" id="top">
+    <div class="amz-nav-belt">
+      <a href="#top" class="amz-logo" id="logoHome" aria-label="ShopZone Home">
+        <span class="amz-logo-text">shopzone<span class="amz-logo-tld">.com</span></span>
+        <svg class="amz-smile" viewBox="0 0 110 22" aria-hidden="true">
+          <path d="M8 6 Q55 24 98 7" fill="none" stroke="#ff9900" stroke-width="3.2" stroke-linecap="round" />
+          <path d="M92 3 L102 6 L96 14" fill="none" stroke="#ff9900" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+
+      <button type="button" class="amz-nav-item amz-deliver" id="deliverBtn">
+        <span class="amz-nav-line1">Deliver to</span>
+        <span class="amz-nav-line2" id="deliverLocation">San Francisco 94105</span>
+      </button>
+
+      <form class="amz-search-bar" id="searchForm" role="search">
+        <select class="amz-search-select" id="searchCategory" aria-label="Search category">
+          <option value="All">All</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Audio">Audio</option>
+          <option value="Accessories">Accessories</option>
+          <option value="Home & Kitchen">Home &amp; Kitchen</option>
+          <option value="Wearables">Wearables</option>
+        </select>
+        <input
+          type="text"
+          class="amz-search-input"
+          id="searchInput"
+          placeholder="Search products"
+          aria-label="Search products"
+        />
+        <button type="submit" class="amz-search-btn" aria-label="Search">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <span class="sr-only">Search</span>
+        </button>
+      </form>
+
+      <div class="amz-nav-actions">
+        <button type="button" class="amz-nav-item" id="accountBtn">
+          <span class="amz-nav-line1" id="accountGreeting">Hello, Sign in</span>
+          <span class="amz-nav-line2">Account &amp; Lists</span>
+        </button>
+
+        <button type="button" class="amz-nav-item" id="ordersBtn">
+          <span class="amz-nav-line1">Returns</span>
+          <span class="amz-nav-line2">&amp; Orders</span>
+        </button>
+
+        <button type="button" class="amz-nav-item amz-wishlist-btn" id="wishlistBtn" aria-label="Open Wishlist">
+          <span class="amz-nav-line1">Saved</span>
+          <span class="amz-nav-line2">Wishlist (<span id="wishlistCount">0</span>)</span>
+        </button>
+
+        <button type="button" class="amz-nav-item amz-cart-btn" id="cartBtn" aria-label="Open Cart">
+          <div class="amz-cart-icon-wrap">
+            <span class="amz-cart-count" id="cartCount">0</span>
+            <svg viewBox="0 0 32 28" width="32" height="28" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 3h4l3.5 15h14.5l3-10H8" />
+              <circle cx="12" cy="24" r="2" fill="#fff" />
+              <circle cx="23" cy="24" r="2" fill="#fff" />
+            </svg>
+          </div>
+          <span class="amz-nav-line2">Cart</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Secondary Navigation Strip -->
+    <nav class="amz-subnav" aria-label="Categories">
+      <div class="amz-subnav-links" id="categoryNav">
+        <button type="button" class="amz-subnav-link active" data-category="All">All</button>
+        <button type="button" class="amz-subnav-link" data-category="Deals">Today's Deals</button>
+        <button type="button" class="amz-subnav-link" data-category="Electronics">Electronics</button>
+        <button type="button" class="amz-subnav-link" data-category="Audio">Audio</button>
+        <button type="button" class="amz-subnav-link" data-category="Accessories">Accessories</button>
+        <button type="button" class="amz-subnav-link" data-category="Home & Kitchen">Home &amp; Kitchen</button>
+        <button type="button" class="amz-subnav-link" data-category="Wearables">Wearables</button>
+      </div>
+      <div class="amz-subnav-status">
+        <span class="status-dot" id="gatewayStatusDot"></span>
+        <span id="gatewayStatusText">Checking API Gateway...</span>
+      </div>
+    </nav>
+  </header>
+
+  <main class="amz-main">
+    <!-- Hero Banner Carousel -->
+    <section class="amz-hero" aria-label="Featured promotions">
+      <button type="button" class="amz-hero-arrow left" id="heroPrev" aria-label="Previous slide">&#10094;</button>
+      <div class="amz-hero-content" id="heroBanner">
+        <div class="amz-hero-copy">
+          <span class="amz-hero-eyebrow" id="heroEyebrow">PRIME TECH EVENT</span>
+          <h1 id="heroTitle">Up to 35% off Laptops, Audio &amp; Smart Gear</h1>
+          <p id="heroSubtitle">Powered by 18 cloud-native microservices with real-time inventory, saga orders, and instant tracking.</p>
+          <div class="amz-hero-cta">
+            <button type="button" class="btn-amz-primary" id="heroShopBtn">Shop Today's Deals</button>
+            <button type="button" class="btn-amz-light" id="heroPromoBtn">Copy Code: SAVE10</button>
+          </div>
+        </div>
+        <div class="amz-hero-visual" id="heroVisual" aria-hidden="true"></div>
+      </div>
+      <button type="button" class="amz-hero-arrow right" id="heroNext" aria-label="Next slide">&#10095;</button>
+    </section>
+
+    <!-- 4-Card Amazon Feature Strip -->
+    <section class="amz-quad-grid" aria-label="Quick categories">
+      <article class="amz-quad-card">
+        <h2>Laptops &amp; Workstations</h2>
+        <div class="amz-quad-thumbs" data-filter="Electronics">
+          <div class="quad-tile"><span>ProBook 15</span></div>
+          <div class="quad-tile"><span>4K Monitors</span></div>
+          <div class="quad-tile"><span>USB-C Docks</span></div>
+          <div class="quad-tile"><span>NVMe SSDs</span></div>
+        </div>
+        <button type="button" class="amz-card-link" data-filter="Electronics">Shop Electronics</button>
+      </article>
+
+      <article class="amz-quad-card">
+        <h2>Studio Audio &amp; Sound</h2>
+        <div class="amz-quad-thumbs" data-filter="Audio">
+          <div class="quad-tile"><span>ANC Headphones</span></div>
+          <div class="quad-tile"><span>Earbuds Pro</span></div>
+          <div class="quad-tile"><span>Smart Speakers</span></div>
+          <div class="quad-tile"><span>USB Mics</span></div>
+        </div>
+        <button type="button" class="amz-card-link" data-filter="Audio">Explore Audio</button>
+      </article>
+
+      <article class="amz-quad-card">
+        <h2>Desk &amp; Gaming Setup</h2>
+        <div class="amz-quad-thumbs" data-filter="Accessories">
+          <div class="quad-tile"><span>RGB Keyboards</span></div>
+          <div class="quad-tile"><span>Ergo Mice</span></div>
+          <div class="quad-tile"><span>Webcams</span></div>
+          <div class="quad-tile"><span>Desk Mats</span></div>
+        </div>
+        <button type="button" class="amz-card-link" data-filter="Accessories">See Accessories</button>
+      </article>
+
+      <article class="amz-quad-card amz-signin-card">
+        <h2 id="promoCardTitle">Sign in for the best experience</h2>
+        <p id="promoCardBody">Save items to your wishlist, apply coupon codes like <strong>SAVE10</strong>, and track orders in real time.</p>
+        <button type="button" class="btn-amz-primary full-width" id="promoSignInBtn">Sign in securely</button>
+        <div class="amz-coupon-pill">Use code <strong>WELCOME20</strong> for $20 off $100+</div>
+      </article>
+    </section>
+
+    <!-- Results Toolbar & Filter Bar -->
+    <section class="amz-catalog-section" aria-label="Product catalog">
+      <div class="amz-results-bar">
+        <div class="amz-results-summary" id="resultsSummary">Showing 12 results</div>
+        <div class="amz-sort-controls">
+          <label for="sortSelect">Sort by:</label>
+          <select id="sortSelect">
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Avg. Customer Review</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="amz-catalog-layout">
+        <!-- Left Amazon-style Filter Sidebar -->
+        <aside class="amz-sidebar" aria-label="Filters">
+          <div class="filter-group">
+            <h3>Department</h3>
+            <ul class="filter-list" id="sidebarCategories">
+              <li><button type="button" class="filter-btn active" data-category="All">Any Department</button></li>
+              <li><button type="button" class="filter-btn" data-category="Electronics">Electronics</button></li>
+              <li><button type="button" class="filter-btn" data-category="Audio">Audio</button></li>
+              <li><button type="button" class="filter-btn" data-category="Accessories">Accessories</button></li>
+              <li><button type="button" class="filter-btn" data-category="Home & Kitchen">Home &amp; Kitchen</button></li>
+              <li><button type="button" class="filter-btn" data-category="Wearables">Wearables</button></li>
+            </ul>
+          </div>
+
+          <div class="filter-group">
+            <h3>Customer Reviews</h3>
+            <ul class="filter-list" id="ratingFilters">
+              <li><button type="button" class="filter-btn active" data-rating="0">All Ratings</button></li>
+              <li><button type="button" class="filter-btn" data-rating="4.5">★★★★☆ &amp; Up (4.5+)</button></li>
+              <li><button type="button" class="filter-btn" data-rating="4">★★★★☆ &amp; Up (4.0+)</button></li>
+            </ul>
+          </div>
+
+          <div class="filter-group">
+            <h3>Price</h3>
+            <ul class="filter-list" id="priceFilters">
+              <li><button type="button" class="filter-btn active" data-maxprice="99999">Any Price</button></li>
+              <li><button type="button" class="filter-btn" data-maxprice="100">Under $100</button></li>
+              <li><button type="button" class="filter-btn" data-maxprice="250">Under $250</button></li>
+              <li><button type="button" class="filter-btn" data-maxprice="500">Under $500</button></li>
+            </ul>
+          </div>
+
+          <div class="filter-group">
+            <h3>Prime &amp; Availability</h3>
+            <label class="checkbox-row">
+              <input type="checkbox" id="primeOnlyToggle" />
+              <span class="prime-badge">✓prime</span> Free Delivery
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="inStockOnlyToggle" checked />
+              In Stock Only
+            </label>
+          </div>
+        </aside>
+
+        <!-- Product Grid -->
+        <div class="amz-product-grid" id="productGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Amazon-style Footer -->
+  <footer class="amz-footer">
+    <a href="#top" class="amz-back-to-top">Back to top</a>
+    <div class="amz-footer-cols">
+      <div>
+        <h4>Get to Know Us</h4>
+        <ul>
+          <li><a href="#top">About ShopZone</a></li>
+          <li><a href="#top">Microservices Architecture</a></li>
+          <li><a href="#top">DevSecOps Pipeline</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Platform Services</h4>
+        <ul>
+          <li><a href="/api/gateway/routes" target="_blank" rel="noopener">API Gateway Routes</a></li>
+          <li><a href="/health" target="_blank" rel="noopener">Gateway Health</a></li>
+          <li><a href="/metrics" target="_blank" rel="noopener">Prometheus Metrics</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Observability</h4>
+        <ul>
+          <li><a href="http://localhost:3000" target="_blank" rel="noopener">Grafana Dashboards</a></li>
+          <li><a href="http://localhost:9090" target="_blank" rel="noopener">Prometheus UI</a></li>
+          <li><a href="http://localhost:16686" target="_blank" rel="noopener">Jaeger Tracing</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Customer Care</h4>
+        <ul>
+          <li><button type="button" class="footer-link-btn" id="footerOrdersBtn">Your Orders &amp; Tracking</button></li>
+          <li><button type="button" class="footer-link-btn" id="footerWishlistBtn">Your Wishlist</button></li>
+          <li><button type="button" class="footer-link-btn" id="footerCartBtn">Shopping Cart</button></li>
+        </ul>
+      </div>
+    </div>
+    <div class="amz-footer-bottom">
+      <span>shopzone.com</span> &middot; E-Commerce Microservices Platform (18 Services &middot; Event-Driven Architecture)
+    </div>
+  </footer>
+
+  <!-- Cart & Checkout Slide-over Drawer -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+  <aside class="amz-drawer hidden" id="cartDrawer" aria-label="Shopping Cart">
+    <div class="drawer-header">
+      <h2>Shopping Cart</h2>
+      <button type="button" class="close-btn" id="closeCartBtn" aria-label="Close Cart">&times;</button>
+    </div>
+    <div class="drawer-body" id="cartDrawerBody">
+      <div id="cartItemsList"></div>
+
+      <div class="coupon-box">
+        <label for="couponInput">Gift card or promotional code</label>
+        <div class="coupon-row">
+          <input type="text" id="couponInput" placeholder="Try SAVE10 or WELCOME20" />
+          <button type="button" class="btn-amz-light" id="applyCouponBtn">Apply</button>
+        </div>
+        <div class="coupon-feedback" id="couponFeedback"></div>
+      </div>
+
+      <div class="cart-summary-card" id="cartSummaryCard">
+        <h3>Order Summary</h3>
+        <div class="summary-line"><span>Items Subtotal:</span><span id="summarySubtotal">$0.00</span></div>
+        <div class="summary-line"><span>Discount:</span><span id="summaryDiscount">-$0.00</span></div>
+        <div class="summary-line"><span>Shipping &amp; handling:</span><span id="summaryShipping">$0.00</span></div>
+        <div class="summary-line"><span>Estimated tax (8%):</span><span id="summaryTax">$0.00</span></div>
+        <div class="summary-line summary-total"><span>Order total:</span><span id="summaryTotal">$0.00</span></div>
+      </div>
+
+      <div class="checkout-panel hidden" id="checkoutPanel">
+        <h3>Shipping &amp; Payment</h3>
+        <label for="shipStreet">Street Address</label>
+        <input type="text" id="shipStreet" value="100 Market St" />
+        <div class="two-col">
+          <div>
+            <label for="shipCity">City</label>
+            <input type="text" id="shipCity" value="San Francisco" />
+          </div>
+          <div>
+            <label for="shipState">State</label>
+            <input type="text" id="shipState" value="CA" />
+          </div>
+        </div>
+        <div class="two-col">
+          <div>
+            <label for="shipZip">Postal Code</label>
+            <input type="text" id="shipZip" value="94105" />
+          </div>
+          <div>
+            <label for="payMethod">Payment Method</label>
+            <select id="payMethod">
+              <option value="CARD">Credit / Debit Card (Sandbox)</option>
+              <option value="WALLET">ShopZone Pay</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn-amz-orange full-width" id="placeOrderBtn">Place your order</button>
+      </div>
+    </div>
+    <div class="drawer-footer">
+      <button type="button" class="btn-amz-primary full-width" id="checkoutToggleBtn">Checkout</button>
+    </div>
+  </aside>
+
+  <!-- Wishlist Slide-over Drawer -->
+  <aside class="amz-drawer hidden" id="wishlistDrawer" aria-label="Wishlist">
+    <div class="drawer-header">
+      <h2>Your Wishlist</h2>
+      <button type="button" class="close-btn" id="closeWishlistBtn" aria-label="Close Wishlist">&times;</button>
+    </div>
+    <div class="drawer-body" id="wishlistItemsList"></div>
+  </aside>
+
+  <!-- Auth Modal (Sign In / Register) -->
+  <div class="modal-backdrop hidden" id="authModal">
+    <div class="amz-modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <button type="button" class="close-btn modal-close" id="closeAuthBtn" aria-label="Close">&times;</button>
+      <div class="modal-logo">shopzone<span>.com</span></div>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabSignIn">Sign in</button>
+        <button type="button" class="auth-tab" id="tabRegister">Create account</button>
+      </div>
+      <form id="authForm">
+        <h2 id="authModalTitle">Sign in</h2>
+        <div id="registerFields" class="hidden">
+          <label for="authFirstName">First Name</label>
+          <input type="text" id="authFirstName" placeholder="Jane" />
+          <label for="authLastName">Last Name</label>
+          <input type="text" id="authLastName" placeholder="Doe" />
+        </div>
+        <label for="authEmail">Email</label>
+        <input type="email" id="authEmail" required placeholder="shopper@example.com" />
+        <label for="authPassword">Password</label>
+        <input type="password" id="authPassword" required placeholder="••••••••" />
+        <div class="form-error hidden" id="authError"></div>
+        <button type="submit" class="btn-amz-primary full-width" id="authSubmitBtn">Login</button>
+      </form>
+      <div id="signedInPanel" class="hidden">
+        <p>Signed in as <strong id="signedInEmail"></strong></p>
+        <button type="button" class="btn-amz-light full-width" id="logoutBtn">Sign out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Detail & Reviews Modal -->
+  <div class="modal-backdrop hidden" id="productModal">
+    <div class="amz-modal amz-modal-lg" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <button type="button" class="close-btn modal-close" id="closeProductBtn" aria-label="Close">&times;</button>
+      <div class="detail-grid">
+        <div class="detail-media" id="detailMedia"></div>
+        <div class="detail-info">
+          <span class="detail-brand" id="detailBrand"></span>
+          <h2 id="detailTitle"></h2>
+          <div class="detail-rating" id="detailRating"></div>
+          <hr />
+          <div class="detail-price-row">
+            <span class="detail-discount" id="detailDiscount"></span>
+            <span class="detail-price" id="detailPrice"></span>
+          </div>
+          <div class="detail-list-price" id="detailListPrice"></div>
+          <div class="detail-prime"><span class="prime-badge">✓prime</span> FREE Returns &amp; Same-Day Delivery</div>
+          <p class="detail-stock" id="detailStock"></p>
+          <p class="detail-desc" id="detailDesc"></p>
+          <div class="detail-actions">
+            <label for="detailQty">Qty:</label>
+            <select id="detailQty">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+            <button type="button" class="btn-amz-primary" id="detailAddCartBtn">Add to Cart</button>
+            <button type="button" class="btn-amz-orange" id="detailBuyNowBtn">Buy Now</button>
+            <button type="button" class="btn-amz-light" id="detailWishlistBtn">♡ Add to List</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="reviews-section">
+        <h3>Customer Reviews</h3>
+        <form id="reviewForm" class="review-form">
+          <select id="reviewRating" aria-label="Rating">
+            <option value="5">★★★★★ (5)</option>
+            <option value="4">★★★★☆ (4)</option>
+            <option value="3">★★★☆☆ (3)</option>
+            <option value="2">★★☆☆☆ (2)</option>
+            <option value="1">★☆☆☆☆ (1)</option>
+          </select>
+          <input type="text" id="reviewComment" placeholder="Write a customer review..." required />
+          <button type="submit" class="btn-amz-light">Submit Review</button>
+        </form>
+        <div id="reviewsList" class="reviews-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Orders & Shipment Tracking Modal -->
+  <div class="modal-backdrop hidden" id="ordersModal">
+    <div class="amz-modal amz-modal-lg" role="dialog" aria-modal="true" aria-labelledby="ordersModalTitle">
+      <button type="button" class="close-btn modal-close" id="closeOrdersBtn" aria-label="Close">&times;</button>
+      <h2 id="ordersModalTitle">Your Orders, Tracking &amp; Returns</h2>
+      <div id="ordersList" class="orders-list"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="amz-toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

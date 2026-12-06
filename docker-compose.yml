@@ -1,0 +1,507 @@
+services:
+  # ==================== DATA STORES & MESSAGING ====================
+  postgres:
+    image: postgres:16-alpine
+    container_name: ecommerce-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ecommerce}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ecommerce_dev_password}
+      POSTGRES_DB: ecommerce
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infrastructure/databases/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ecommerce}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ecommerce-net
+
+  mongodb:
+    image: mongo:7
+    container_name: ecommerce-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+      - ./infrastructure/databases/mongodb/init.js:/docker-entrypoint-initdb.d/init.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ecommerce-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: ecommerce-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ecommerce-net
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.14.0
+    container_name: ecommerce-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+    networks:
+      - ecommerce-net
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.5-alpine
+    container_name: ecommerce-clickhouse
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./infrastructure/databases/clickhouse/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - ecommerce-net
+
+  kafka:
+    image: apache/kafka:3.7.0
+    container_name: ecommerce-kafka
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    networks:
+      - ecommerce-net
+
+  # ==================== OBSERVABILITY ====================
+  prometheus:
+    image: prom/prometheus:v2.52.0
+    container_name: ecommerce-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+    networks:
+      - ecommerce-net
+
+  grafana:
+    image: grafana/grafana:11.0.0
+    container_name: ecommerce-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+    networks:
+      - ecommerce-net
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.57
+    container_name: ecommerce-jaeger
+    ports:
+      - "16686:16686"
+      - "4317:4317"
+      - "4318:4318"
+    networks:
+      - ecommerce-net
+
+  loki:
+    image: grafana/loki:3.1.0
+    container_name: ecommerce-loki
+    ports:
+      - "3100:3100"
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - ./observability/loki/loki-config.yaml:/etc/loki/local-config.yaml:ro
+    networks:
+      - ecommerce-net
+
+  # ==================== 18 MICROSERVICES ====================
+  api-gateway:
+    build: ./services/api-gateway
+    container_name: api-gateway
+    ports:
+      - "${API_GATEWAY_PORT:-8080}:8080"
+    environment:
+      PORT: 8080
+      LOG_DIR: ${LOG_DIR:-/var/log/ecommerce}
+      REDIS_HOST: redis
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production-use-vault}
+      AUTH_SERVICE_URL: http://authentication-service:3001
+      USER_SERVICE_URL: http://user-service:3002
+      PRODUCT_SERVICE_URL: http://product-service:3003
+      CATALOG_SERVICE_URL: http://catalog-service:3004
+      INVENTORY_SERVICE_URL: http://inventory-service:3005
+      CART_SERVICE_URL: http://cart-service:3006
+      ORDER_SERVICE_URL: http://order-service:3007
+      PAYMENT_SERVICE_URL: http://payment-service:3008
+      SHIPPING_SERVICE_URL: http://shipping-service:3009
+      NOTIFICATION_SERVICE_URL: http://notification-service:3010
+      REVIEW_SERVICE_URL: http://review-service:3011
+      WISHLIST_SERVICE_URL: http://wishlist-service:3012
+      SEARCH_SERVICE_URL: http://search-service:3013
+      COUPON_SERVICE_URL: http://coupon-service:3014
+      PRICING_SERVICE_URL: http://pricing-service:3015
+      RETURN_REFUND_SERVICE_URL: http://return-refund-service:3016
+      ANALYTICS_SERVICE_URL: http://analytics-service:3017
+    depends_on:
+      - redis
+    volumes:
+      - ./frontend:/app/public:ro
+      - ./logs:/var/log/ecommerce
+    networks:
+      - ecommerce-net
+
+  storefront-ui:
+    build: ./frontend
+    container_name: storefront-ui
+    ports:
+      - "${FRONTEND_PORT:-3080}:80"
+    depends_on:
+      - api-gateway
+    volumes:
+      - ./logs:/var/log/ecommerce
+    networks:
+      - ecommerce-net
+
+  authentication-service:
+    build: ./services/authentication-service
+    container_name: authentication-service
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      LOG_DIR: ${LOG_DIR:-/var/log/ecommerce}
+      DATABASE_URL: postgres://${POSTGRES_USER:-ecommerce}:${POSTGRES_PASSWORD:-ecommerce_dev_password}@postgres:5432/auth_db
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production-use-vault}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./logs:/var/log/ecommerce
+    networks:
+      - ecommerce-net
+
+  user-service:
+    build: ./services/user-service
+    container_name: user-service
+    ports:
+      - "3002:3002"
+    environment:
+      PORT: 3002
+      LOG_DIR: ${LOG_DIR:-/var/log/ecommerce}
+      DATABASE_URL: postgres://${POSTGRES_USER:-ecommerce}:${POSTGRES_PASSWORD:-ecommerce_dev_password}@postgres:5432/user_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./logs:/var/log/ecommerce
+    networks:
+      - ecommerce-net
+
+  product-service:
+    build: ./services/product-service
+    container_name: product-service
+    ports:
+      - "3003:3003"
+    environment:
+      PORT: 3003
+      LOG_DIR: ${LOG_DIR:-/var/log/ecommerce}
+      MONGO_URI: mongodb://mongodb:27017/product_db
+      KAFKA_BROKERS: kafka:9092
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    volumes:
+      - ./logs:/var/log/ecommerce
+    networks:
+      - ecommerce-net
+
+  catalog-service:
+    build: ./services/catalog-service
+    container_name: catalog-service
+    ports:
+      - "3004:3004"
+    environment:
+      PORT: 3004
+      LOG_DIR: ${LOG_DIR:-/var/log/ecommerce}
+      MONGO_URI: mongodb://mongodb:27017/catalog_db
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    volumes:
+      - ./logs:/var/log/ecommerce
+    networks:
+      - ecommerce-net
+
+  inventory-service:
+    build: ./services/inventory-service
+    container_name: inventory-service
+    ports:
+      - "3005:3005"
+    environment:
+      PORT: 3005
+      LOG_DIR: ${LOG_DIR:-/var/log/ecommerce}
+      DATABASE_URL: postgres://${POSTGRES_USER:-ecommerce}:${POSTGRES_PASSWORD:-ecommerce_dev_password}@postgres:5432/inventory_db?sslmode=disable
+      KAFKA_BROKERS: kafka:9092
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./logs:/var/log/ecommerce
+    networks:
+      - ecommerce-net
+
+  cart-service:
+    build: ./services/cart-service
+    container_name: cart-service
+    ports:
+      - "3006:3006"
+    environment:
+      PORT: 3006
+      LOG_DIR: ${LOG_DIR:-/var/log/ecommerce}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./logs:/var/log/ecommerce
+    networks:
+      - ecommerce-net
+
+  order-service:
+    build: ./services/order-service
+    container_name: order-service
+    ports:
+      - "3007:3007"
+    environment:
+      PORT: 3007
+      LOG_DIR: ${LOG_DIR:-/var/log/ecommerce}
+      DATABASE_URL: postgres://${POSTGRES_USER:-ecommerce}:${POSTGRES_PASSWORD:-ecommerce_dev_password}@postgres:5432/order_db
+      KAFKA_BROKERS: kafka:9092
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./logs:/var/log/ecommerce
+    networks:
+      - ecommerce-net
+
+  payment-service:
+    build: ./services/payment-service
+    container_name: payment-service
+    ports:
+      - "3008:3008"
+    environment:
+      PORT: 3008
+      LOG_DIR: ${LOG_DIR:-/var/log/ecommerce}
+      DATABASE_URL: postgres://${POSTGRES_USER:-ecommerce}:${POSTGRES_PASSWORD:-ecommerce_dev_password}@postgres:5432/payment_db
+      KAFKA_BROKERS: kafka:9092
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./logs:/var/log/ecommerce
+    networks:
+      - ecommerce-net
+
+  shipping-service:
+    build: ./services/shipping-service
+    container_name: shipping-service
+    ports:
+      - "3009:3009"
+    environment:
+      PORT: 3009
+      LOG_DIR: ${LOG_DIR:-/var/log/ecommerce}
+      DATABASE_URL: postgres://${POSTGRES_USER:-ecommerce}:${POSTGRES_PASSWORD:-ecommerce_dev_password}@postgres:5432/shipping_db?sslmode=disable
+      KAFKA_BROKERS: kafka:9092
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./logs:/var/log/ecommerce
+    networks:
+      - ecommerce-net
+
+  notification-service:
+    build: ./services/notification-service
+    container_name: notification-service
+    ports:
+      - "3010:3010"
+    environment:
+      PORT: 3010
+      LOG_DIR: ${LOG_DIR:-/var/log/ecommerce}
+      MONGO_URI: mongodb://mongodb:27017/notification_db
+      KAFKA_BROKERS: kafka:9092
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    volumes:
+      - ./logs:/var/log/ecommerce
+    networks:
+      - ecommerce-net
+
+  review-service:
+    build: ./services/review-service
+    container_name: review-service
+    ports:
+      - "3011:3011"
+    environment:
+      PORT: 3011
+      LOG_DIR: ${LOG_DIR:-/var/log/ecommerce}
+      MONGO_URI: mongodb://mongodb:27017/review_db
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    volumes:
+      - ./logs:/var/log/ecommerce
+    networks:
+      - ecommerce-net
+
+  wishlist-service:
+    build: ./services/wishlist-service
+    container_name: wishlist-service
+    ports:
+      - "3012:3012"
+    environment:
+      PORT: 3012
+      LOG_DIR: ${LOG_DIR:-/var/log/ecommerce}
+      MONGO_URI: mongodb://mongodb:27017/wishlist_db
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    volumes:
+      - ./logs:/var/log/ecommerce
+    networks:
+      - ecommerce-net
+
+  search-service:
+    build: ./services/search-service
+    container_name: search-service
+    ports:
+      - "3013:3013"
+    environment:
+      PORT: 3013
+      LOG_DIR: ${LOG_DIR:-/var/log/ecommerce}
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+      KAFKA_BROKERS: kafka:9092
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    volumes:
+      - ./logs:/var/log/ecommerce
+    networks:
+      - ecommerce-net
+
+  coupon-service:
+    build: ./services/coupon-service
+    container_name: coupon-service
+    ports:
+      - "3014:3014"
+    environment:
+      PORT: 3014
+      LOG_DIR: ${LOG_DIR:-/var/log/ecommerce}
+      DATABASE_URL: postgres://${POSTGRES_USER:-ecommerce}:${POSTGRES_PASSWORD:-ecommerce_dev_password}@postgres:5432/coupon_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./logs:/var/log/ecommerce
+    networks:
+      - ecommerce-net
+
+  pricing-service:
+    build: ./services/pricing-service
+    container_name: pricing-service
+    ports:
+      - "3015:3015"
+    environment:
+      PORT: 3015
+      LOG_DIR: ${LOG_DIR:-/var/log/ecommerce}
+      DATABASE_URL: postgres://${POSTGRES_USER:-ecommerce}:${POSTGRES_PASSWORD:-ecommerce_dev_password}@postgres:5432/pricing_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./logs:/var/log/ecommerce
+    networks:
+      - ecommerce-net
+
+  return-refund-service:
+    build: ./services/return-refund-service
+    container_name: return-refund-service
+    ports:
+      - "3016:3016"
+    environment:
+      PORT: 3016
+      LOG_DIR: ${LOG_DIR:-/var/log/ecommerce}
+      DATABASE_URL: postgres://${POSTGRES_USER:-ecommerce}:${POSTGRES_PASSWORD:-ecommerce_dev_password}@postgres:5432/return_db
+      KAFKA_BROKERS: kafka:9092
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./logs:/var/log/ecommerce
+    networks:
+      - ecommerce-net
+
+  analytics-service:
+    build: ./services/analytics-service
+    container_name: analytics-service
+    ports:
+      - "3017:3017"
+    environment:
+      PORT: 3017
+      LOG_DIR: ${LOG_DIR:-/var/log/ecommerce}
+      CLICKHOUSE_URL: http://clickhouse:8123
+      KAFKA_BROKERS: kafka:9092
+    depends_on:
+      - clickhouse
+    volumes:
+      - ./logs:/var/log/ecommerce
+    networks:
+      - ecommerce-net
+
+volumes:
+  postgres_data:
+  mongo_data:
+  redis_data:
+  es_data:
+  clickhouse_data:
+
+networks:
+  ecommerce-net:
+    driver: bridge

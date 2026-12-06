@@ -1,0 +1,21 @@
+severity:
+  - CRITICAL
+  - HIGH
+ignore-unfixed: true
+exit-code: 1
+format: table
+timeout: 10m0s
+
+scan:
+  scanners:
+    - vuln
+    - secret
+    - misconfig
+
+vulnerability:
+  type:
+    - os
+    - library
+
+db:
+  skip-update: false

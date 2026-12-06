@@ -1,0 +1,25 @@
+global:
+  environment: staging
+
+replicaCount: 2
+
+image:
+  pullPolicy: IfNotPresent
+
+env:
+  NODE_ENV: staging
+  LOG_LEVEL: info
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 75

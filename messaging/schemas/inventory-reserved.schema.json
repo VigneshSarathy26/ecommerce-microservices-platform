@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ecommerce.example.com/schemas/inventory-reserved.schema.json",
+  "title": "InventoryReservedEvent",
+  "type": "object",
+  "required": ["eventId", "eventType", "occurredAt", "version", "data"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "eventType": { "type": "string", "const": "inventory.reserved" },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "version": { "type": "string", "const": "1.0" },
+    "correlationId": { "type": "string" },
+    "data": {
+      "type": "object",
+      "required": ["reservationId", "orderId", "items"],
+      "properties": {
+        "reservationId": { "type": "string", "format": "uuid" },
+        "orderId": { "type": "string", "format": "uuid" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["sku", "quantity"],
+            "properties": {
+              "sku": { "type": "string" },
+              "quantity": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

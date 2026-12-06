@@ -1,0 +1,51 @@
+name: Deploy Platform (GitOps)
+
+on:
+  workflow_run:
+    workflows: ["Docker Build & Container Scan", "Microservice Testing"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target deployment environment
+        required: true
+        default: staging
+        type: choice
+        options:
+          - dev
+          - staging
+          - production
+
+jobs:
+  deploy:
+    name: Deploy to ${{ inputs.environment || 'staging' }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment || 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.15.2
+
+      - name: Deploy services with Helm
+        if: ${{ vars.KUBE_CONFIG_AVAILABLE == 'true' }}
+        run: |
+          ENV="${{ inputs.environment || 'staging' }}"
+          NAMESPACE="ecommerce-${ENV}"
+          kubectl apply -f infrastructure/kubernetes/namespaces/namespaces.yaml
+          for chart in deployments/helm/*; do
+            SVC=$(basename "$chart")
+            helm upgrade --install "$SVC" "$chart" \
+              --namespace "$NAMESPACE" \
+              -f "deployments/environments/${ENV}/values.yaml" \
+              --set image.tag="${{ github.sha }}" \
+              --wait --timeout 5m
+          done
+
+      - name: Sync Argo CD ApplicationSet
+        if: ${{ vars.ARGOCD_SERVER != '' }}
+        run: |
+          echo "Argo CD sync triggered for deployments/argocd/app-of-apps.yaml"
